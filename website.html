@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dasar-Dasar Fisika Interaktif</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Chosen Palette: Scholarly Neutrals -->
+    <!-- Application Structure Plan: Aplikasi ini distrukturkan menjadi dua bagian tematik utama yang dapat diakses melalui navigasi tab: 'Pengukuran' dan 'Kinematika Gerak'. Pendekatan ini dipilih untuk memisahkan dua topik fisika yang berbeda, memungkinkan pengguna untuk fokus pada satu konsep pada satu waktu tanpa terganggu. Bagian 'Pengukuran' berfungsi sebagai dasar informasional dengan tata letak kartu yang jelas, sementara bagian 'Kinematika' diubah menjadi laboratorium interaktif dengan kalkulator dan visualisasi grafik dinamis. Alur ini mengubah pembelajaran pasif (membaca rangkuman) menjadi pengalaman aktif (bereksperimen dengan rumus), yang secara fundamental lebih efektif untuk memahami konsep fisika. -->
+    <!-- Visualization & Content Choices: 
+        1. Besaran Pokok: Info -> 7 besaran pokok. Goal -> Menginformasikan & mengorganisir. Viz -> Kartu-kartu bergaya (HTML/Tailwind) untuk daya tarik visual. Interaction -> Efek hover sederhana dan klik untuk menampilkan penjelasan singkat. Justification -> Lebih menarik daripada daftar biasa dan menambahkan lapisan interaktif untuk pemahaman yang lebih dalam.
+        2. Alat Ukur: Info -> Jangka Sorong & Mikrometer. Goal -> Menginformasikan. Viz -> Teks deskriptif dalam tata letak perbandingan. Interaction -> Tidak ada. Justification -> Penyajian informasi yang jelas dan langsung.
+        3. Rumus Kinematika (GLB & GLBB): Info -> Rumus gerak. Goal -> Mengaktifkan pemahaman melalui praktik. Viz -> Kalkulator interaktif (Formulir HTML). Interaction -> Pengguna memasukkan nilai untuk menghitung variabel yang tidak diketahui. Justification -> Mendorong pembelajaran aktif dan eksperimentasi.
+        4. Visualisasi GLBB: Info -> Hubungan antara kecepatan, jarak, dan waktu. Goal -> Memvisualisasikan perubahan. Viz -> Dua grafik garis dinamis (Velocity vs. Time, Distance vs. Time). Interaction -> Grafik diperbarui secara otomatis berdasarkan hasil dari kalkulator GLBB. Justification -> Memberikan representasi visual yang kuat dari rumus-rumus abstrak, yang merupakan nilai tambah utama dibandingkan dengan teks statis. Library -> Chart.js (Canvas).
+    -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 300px;
+            max-height: 400px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 350px;
+            }
+        }
+        .nav-btn {
+            transition: background-color 0.3s, color 0.3s;
+        }
+        .nav-btn.active {
+            background-color: #3b82f6;
+            color: white;
+        }
+        .nav-btn:not(.active) {
+            background-color: #e5e7eb;
+            color: #4b5563;
+        }
+    </style>
+</head>
+<body class="text-gray-800">
+
+    <div class="container mx-auto p-4 md:p-8">
+        <header class="text-center mb-8">
+            <h1 class="text-4xl md:text-5xl font-bold text-gray-900">Dasar-Dasar Fisika Interaktif</h1>
+            <p class="mt-2 text-lg text-gray-600">Jelajahi konsep fundamental Pengukuran dan Kinematika Gerak.</p>
+        </header>
+
+        <nav class="flex justify-center mb-8 bg-gray-100 rounded-xl p-2">
+            <button id="nav-pengukuran" class="nav-btn active w-1/2 md:w-auto font-semibold py-2 px-6 rounded-lg" onclick="showSection('pengukuran')">Pengukuran</button>
+            <button id="nav-kinematika" class="nav-btn w-1/2 md:w-auto font-semibold py-2 px-6 rounded-lg" onclick="showSection('kinematika')">Kinematika Gerak</button>
+        </nav>
+
+        <main>
+            <section id="pengukuran">
+                <div class="bg-white p-6 md:p-8 rounded-2xl shadow-lg">
+                    <h2 class="text-3xl font-bold mb-6 text-center text-gray-800">Bab 1: Pengukuran</h2>
+                    <p class="text-center text-gray-600 mb-8 max-w-3xl mx-auto">Bagian ini memperkenalkan Anda pada konsep dasar fisika: besaran, satuan, dan dimensi. Ini adalah fondasi untuk semua pengukuran dan perhitungan fisika. Jelajahi tujuh besaran pokok yang menjadi dasar dari semua besaran lainnya.</p>
+                    
+                    <div class="border-t pt-8">
+                        <h3 class="text-2xl font-semibold mb-4 text-gray-700">1.1 Besaran Pokok dan Dimensi</h3>
+                        <p class="text-gray-600 mb-6">Dalam fisika, **besaran** adalah segala sesuatu yang dapat diukur dan dinyatakan dengan angka. Terdapat tujuh **besaran pokok** yang menjadi dasar sistem satuan internasional.</p>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+                            <div class="bg-blue-50 p-4 rounded-lg border border-blue-200 hover:shadow-md transition-shadow cursor-pointer" onclick="showBesaranExplanation('panjang')">
+                                <p class="font-bold text-lg text-blue-800">Panjang</p>
+                                <p class="text-blue-700">Satuan: meter (m)</p>
+                                <p class="text-blue-600 font-mono">Dimensi: [L]</p>
+                            </div>
+                            <div class="bg-green-50 p-4 rounded-lg border border-green-200 hover:shadow-md transition-shadow cursor-pointer" onclick="showBesaranExplanation('massa')">
+                                <p class="font-bold text-lg text-green-800">Massa</p>
+                                <p class="text-green-700">Satuan: kilogram (kg)</p>
+                                <p class="text-green-600 font-mono">Dimensi: [M]</p>
+                            </div>
+                            <div class="bg-yellow-50 p-4 rounded-lg border border-yellow-200 hover:shadow-md transition-shadow cursor-pointer" onclick="showBesaranExplanation('waktu')">
+                                <p class="font-bold text-lg text-yellow-800">Waktu</p>
+                                <p class="text-yellow-700">Satuan: sekon (s)</p>
+                                <p class="text-yellow-600 font-mono">Dimensi: [T]</p>
+                            </div>
+                            <div class="bg-red-50 p-4 rounded-lg border border-red-200 hover:shadow-md transition-shadow cursor-pointer" onclick="showBesaranExplanation('arus')">
+                                <p class="font-bold text-lg text-red-800">Kuat Arus Listrik</p>
+                                <p class="text-red-700">Satuan: ampere (A)</p>
+                                <p class="text-red-600 font-mono">Dimensi: [I]</p>
+                            </div>
+                            <div class="bg-indigo-50 p-4 rounded-lg border border-indigo-200 hover:shadow-md transition-shadow cursor-pointer" onclick="showBesaranExplanation('suhu')">
+                                <p class="font-bold text-lg text-indigo-800">Suhu</p>
+                                <p class="text-indigo-700">Satuan: kelvin (K)</p>
+                                <p class="text-indigo-600 font-mono">Dimensi: [θ]</p>
+                            </div>
+                            <div class="bg-purple-50 p-4 rounded-lg border border-purple-200 hover:shadow-md transition-shadow cursor-pointer" onclick="showBesaranExplanation('zat')">
+                                <p class="font-bold text-lg text-purple-800">Jumlah Zat</p>
+                                <p class="text-purple-700">Satuan: mol (mol)</p>
+                                <p class="text-purple-600 font-mono">Dimensi: [N]</p>
+                            </div>
+                            <div class="bg-pink-50 p-4 rounded-lg border border-pink-200 hover:shadow-md transition-shadow cursor-pointer col-span-1 sm:col-span-2 lg:col-span-1" onclick="showBesaranExplanation('cahaya')">
+                                <p class="font-bold text-lg text-pink-800">Intensitas Cahaya</p>
+                                <p class="text-pink-700">Satuan: kandela (cd)</p>
+                                <p class="text-pink-600 font-mono">Dimensi: [J]</p>
+                            </div>
+                        </div>
+                        <div id="explanation-box" class="mt-8 p-4 bg-gray-100 rounded-lg hidden transition-opacity duration-300">
+                            <p id="explanation-text" class="text-gray-700"></p>
+                        </div>
+                    </div>
+                    
+                    <div class="border-t mt-8 pt-8">
+                        <h3 class="text-2xl font-semibold mb-4 text-gray-700">1.2 Besaran Turunan dan Dimensi</h3>
+                        <p class="text-gray-600 mb-6">Besaran turunan adalah besaran fisika yang diturunkan dari satu atau lebih besaran pokok. Berikut adalah contohnya:</p>
+                        <div class="overflow-x-auto">
+                            <table class="min-w-full bg-white rounded-lg shadow-sm border border-gray-200">
+                                <thead class="bg-gray-100">
+                                    <tr>
+                                        <th class="py-2 px-4 border-b text-left text-sm font-semibold text-gray-600">Besaran</th>
+                                        <th class="py-2 px-4 border-b text-left text-sm font-semibold text-gray-600">Rumus</th>
+                                        <th class="py-2 px-4 border-b text-left text-sm font-semibold text-gray-600">Satuan</th>
+                                        <th class="py-2 px-4 border-b text-left text-sm font-semibold text-gray-600">Dimensi</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr class="hover:bg-gray-50">
+                                        <td class="py-2 px-4 border-b">Luas</td>
+                                        <td class="py-2 px-4 border-b font-mono text-sm">$A = s^2$</td>
+                                        <td class="py-2 px-4 border-b font-mono text-sm">$m^2$</td>
+                                        <td class="py-2 px-4 border-b font-mono text-sm">$[L]^2$</td>
+                                    </tr>
+                                    <tr class="hover:bg-gray-50">
+                                        <td class="py-2 px-4 border-b">Volume</td>
+                                        <td class="py-2 px-4 border-b font-mono text-sm">$V = s^3$</td>
+                                        <td class="py-2 px-4 border-b font-mono text-sm">$m^3$</td>
+                                        <td class="py-2 px-4 border-b font-mono text-sm">$[L]^3$</td>
+                                    </tr>
+                                    <tr class="hover:bg-gray-50">
+                                        <td class="py-2 px-4 border-b">Massa Jenis</td>
+                                        <td class="py-2 px-4 border-b font-mono text-sm">$\rho = m/V$</td>
+                                        <td class="py-2 px-4 border-b font-mono text-sm">$kg/m^3$</td>
+                                        <td class="py-2 px-4 border-b font-mono text-sm">$[M][L]^{-3}$</td>
+                                    </tr>
+                                    <tr class="hover:bg-gray-50">
+                                        <td class="py-2 px-4 border-b">Kecepatan</td>
+                                        <td class="py-2 px-4 border-b font-mono text-sm">$v = s/t$</td>
+                                        <td class="py-2 px-4 border-b font-mono text-sm">$m/s$</td>
+                                        <td class="py-2 px-4 border-b font-mono text-sm">$[L][T]^{-1}$</td>
+                                    </tr>
+                                    <tr class="hover:bg-gray-50">
+                                        <td class="py-2 px-4 border-b">Percepatan</td>
+                                        <td class="py-2 px-4 border-b font-mono text-sm">$a = \Delta v / \Delta t$</td>
+                                        <td class="py-2 px-4 border-b font-mono text-sm">$m/s^2$</td>
+                                        <td class="py-2 px-4 border-b font-mono text-sm">$[L][T]^{-2}$</td>
+                                    </tr>
+                                    <tr class="hover:bg-gray-50">
+                                        <td class="py-2 px-4">Gaya</td>
+                                        <td class="py-2 px-4 font-mono text-sm">$F = m \cdot a$</td>
+                                        <td class="py-2 px-4 font-mono text-sm">Newton (N)</td>
+                                        <td class="py-2 px-4 font-mono text-sm">$[M][L][T]^{-2}$</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="border-t mt-8 pt-8 grid md:grid-cols-2 gap-8">
+                        <div>
+                            <h3 class="text-2xl font-semibold mb-4 text-gray-700">1.3 Alat Ukur</h3>
+                            <p class="text-gray-600 mb-4">Setiap alat ukur memiliki tingkat ketelitian yang berbeda.</p>
+                            <ul class="space-y-4">
+                                <li>
+                                    <h4 class="font-semibold text-lg">Jangka Sorong</h4>
+                                    <p class="text-gray-600">Digunakan untuk mengukur panjang dengan ketelitian hingga 0,1 mm. Terdiri dari skala utama dan skala nonius.</p>
+                                </li>
+                                <li>
+                                    <h4 class="font-semibold text-lg">Mikrometer Sekrup</h4>
+                                    <p class="text-gray-600">Memiliki ketelitian lebih tinggi, hingga 0,01 mm, cocok untuk mengukur benda tipis atau kecil.</p>
+                                </li>
+                            </ul>
+                        </div>
+                        <div>
+                            <h3 class="text-2xl font-semibold mb-4 text-gray-700">1.4 Aturan Angka Penting</h3>
+                            <p class="text-gray-600 mb-4">**Angka penting** adalah semua angka yang diperoleh dari hasil pengukuran. Aturan utamanya adalah:</p>
+                            <ul class="list-disc list-inside space-y-2 text-gray-600">
+                                <li>Semua angka bukan nol adalah penting.</li>
+                                <li>Angka nol di antara angka bukan nol adalah penting (misal: 205).</li>
+                                <li>Angka nol di kanan koma desimal dan di kanan angka bukan nol adalah penting (misal: 2,50).</li>
+                                <li>Angka nol di kiri angka bukan nol pertama bukan penting (misal: 0,05).</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                </div>
+            </section>
+            
+            <section id="kinematika" class="hidden">
+                 <div class="bg-white p-6 md:p-8 rounded-2xl shadow-lg">
+                    <h2 class="text-3xl font-bold mb-6 text-center text-gray-800">Bab 2: Kinematika Gerak Lurus</h2>
+                    <p class="text-center text-gray-600 mb-8 max-w-3xl mx-auto">Bagian ini adalah laboratorium virtual Anda untuk memahami gerak benda. Anda dapat bereksperimen dengan Gerak Lurus Beraturan (GLB) dan Gerak Lurus Berubah Beraturan (GLBB) menggunakan kalkulator interaktif di bawah ini dan melihat bagaimana variabel seperti kecepatan, jarak, dan waktu saling berhubungan melalui grafik dinamis.</p>
+
+                    <div class="border-t pt-8 grid lg:grid-cols-2 gap-8">
+                        <div class="bg-gray-50 p-6 rounded-lg">
+                            <h3 class="text-2xl font-semibold mb-4 text-gray-700">2.1 Gerak Lurus Beraturan (GLB)</h3>
+                            <p class="text-gray-600 mb-4">GLB adalah gerak dengan **kecepatan konstan**. Masukkan dua nilai untuk menghitung nilai ketiga.</p>
+                            <p class="text-center font-mono text-lg p-2 bg-gray-200 rounded-md mb-4">s = v × t</p>
+                            <div class="space-y-4">
+                                <div>
+                                    <label for="glb-s" class="block text-sm font-medium text-gray-700">Jarak (s) dalam meter</label>
+                                    <input type="number" id="glb-s" placeholder="Kosongkan untuk menghitung" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm">
+                                </div>
+                                <div>
+                                    <label for="glb-v" class="block text-sm font-medium text-gray-700">Kecepatan (v) dalam m/s</label>
+                                    <input type="number" id="glb-v" placeholder="Kosongkan untuk menghitung" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm">
+                                </div>
+                                <div>
+                                    <label for="glb-t" class="block text-sm font-medium text-gray-700">Waktu (t) dalam sekon</label>
+                                    <input type="number" id="glb-t" placeholder="Kosongkan untuk menghitung" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm">
+                                </div>
+                            </div>
+                             <div class="mt-6 flex gap-4">
+                                <button onclick="calculateGLB()" class="w-full bg-blue-500 hover:bg-blue-600 text-white font-bold py-2 px-4 rounded-lg transition-colors">Hitung</button>
+                                <button onclick="resetGLB()" class="w-full bg-gray-300 hover:bg-gray-400 text-gray-800 font-bold py-2 px-4 rounded-lg transition-colors">Reset</button>
+                            </div>
+                            <p id="glb-result" class="mt-4 text-center font-semibold text-lg h-6"></p>
+                        </div>
+                        
+                        <div class="bg-gray-50 p-6 rounded-lg">
+                            <h3 class="text-2xl font-semibold mb-4 text-gray-700">2.2 Gerak Lurus Berubah Beraturan (GLBB)</h3>
+                            <p class="text-gray-600 mb-4">GLBB adalah gerak dengan **percepatan konstan**. Masukkan nilai awal untuk melihat hasilnya dan visualisasi grafiknya.</p>
+                            <div class="space-y-4">
+                                <div>
+                                    <label for="glbb-v0" class="block text-sm font-medium text-gray-700">Kecepatan Awal (v₀) dalam m/s</label>
+                                    <input type="number" id="glbb-v0" value="0" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm">
+                                </div>
+                                <div>
+                                    <label for="glbb-a" class="block text-sm font-medium text-gray-700">Percepatan (a) dalam m/s²</label>
+                                    <input type="number" id="glbb-a" value="2" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm">
+                                </div>
+                                <div>
+                                    <label for="glbb-t" class="block text-sm font-medium text-gray-700">Waktu (t) dalam sekon</label>
+                                    <input type="number" id="glbb-t" value="10" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm">
+                                </div>
+                            </div>
+                             <div class="mt-6 flex gap-4">
+                                <button onclick="calculateGLBB()" class="w-full bg-blue-500 hover:bg-blue-600 text-white font-bold py-2 px-4 rounded-lg transition-colors">Hitung & Visualisasikan</button>
+                                <button onclick="resetGLBB()" class="w-full bg-gray-300 hover:bg-gray-400 text-gray-800 font-bold py-2 px-4 rounded-lg transition-colors">Reset</button>
+                            </div>
+                            <div id="glbb-result" class="mt-4 text-center font-semibold text-lg">
+                                <p id="glbb-vt-result"></p>
+                                <p id="glbb-s-result"></p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div id="glbb-charts" class="border-t mt-8 pt-8">
+                        <h3 class="text-2xl font-semibold mb-6 text-center text-gray-700">Visualisasi Grafik GLBB</h3>
+                        <div class="grid md:grid-cols-2 gap-8">
+                            <div>
+                                <h4 class="text-center font-medium mb-2">Kecepatan vs Waktu</h4>
+                                <div class="chart-container">
+                                    <canvas id="velocityChart"></canvas>
+                                </div>
+                            </div>
+                            <div>
+                                <h4 class="text-center font-medium mb-2">Jarak vs Waktu</h4>
+                                <div class="chart-container">
+                                    <canvas id="distanceChart"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                 </div>
+            </section>
+        </main>
+    </div>
+
+    <script>
+        let velocityChart, distanceChart;
+
+        function showSection(sectionId) {
+            document.getElementById('pengukuran').classList.add('hidden');
+            document.getElementById('kinematika').classList.add('hidden');
+            document.getElementById('nav-pengukuran').classList.remove('active');
+            document.getElementById('nav-kinematika').classList.remove('active');
+            
+            document.getElementById(sectionId).classList.remove('hidden');
+            document.getElementById('nav-' + sectionId).classList.add('active');
+        }
+
+        const besaranExplanations = {
+            panjang: "Panjang adalah besaran pokok yang mengukur dimensi suatu benda. Satuan SI-nya adalah meter (m).",
+            massa: "Massa adalah besaran pokok yang mengukur jumlah materi dalam suatu benda. Satuan SI-nya adalah kilogram (kg).",
+            waktu: "Waktu adalah besaran pokok yang mengukur durasi suatu peristiwa. Satuan SI-nya adalah sekon (s).",
+            arus: "Kuat arus listrik adalah besaran pokok yang mengukur laju aliran muatan listrik. Satuan SI-nya adalah ampere (A).",
+            suhu: "Suhu adalah besaran pokok yang mengukur derajat panas atau dingin suatu benda. Satuan SI-nya adalah kelvin (K).",
+            zat: "Jumlah zat adalah besaran pokok yang mengukur kuantitas elementer partikel (atom, molekul, dll). Satuan SI-nya adalah mol (mol).",
+            cahaya: "Intensitas cahaya adalah besaran pokok yang mengukur daya cahaya per unit sudut ruang. Satuan SI-nya adalah kandela (cd)."
+        };
+
+        function showBesaranExplanation(besaranId) {
+            const explanationText = document.getElementById('explanation-text');
+            const explanationBox = document.getElementById('explanation-box');
+            
+            explanationText.textContent = besaranExplanations[besaranId];
+            explanationBox.classList.remove('hidden');
+            explanationBox.classList.remove('opacity-0');
+        }
+
+        function calculateGLB() {
+            const sElem = document.getElementById('glb-s');
+            const vElem = document.getElementById('glb-v');
+            const tElem = document.getElementById('glb-t');
+            const resultElem = document.getElementById('glb-result');
+
+            let s = parseFloat(sElem.value);
+            let v = parseFloat(vElem.value);
+            let t = parseFloat(tElem.value);
+
+            try {
+                if (isNaN(s)) {
+                    if(isNaN(v) || isNaN(t)) throw new Error("Masukkan setidaknya dua nilai.");
+                    s = v * t;
+                    sElem.value = s.toFixed(2);
+                    resultElem.textContent = `Jarak (s) = ${s.toFixed(2)} m`;
+                } else if (isNaN(v)) {
+                    if(isNaN(s) || isNaN(t)) throw new Error("Masukkan setidaknya dua nilai.");
+                    if (t === 0) throw new Error("Waktu tidak boleh nol.");
+                    v = s / t;
+                    vElem.value = v.toFixed(2);
+                    resultElem.textContent = `Kecepatan (v) = ${v.toFixed(2)} m/s`;
+                } else if (isNaN(t)) {
+                     if(isNaN(s) || isNaN(v)) throw new Error("Masukkan setidaknya dua nilai.");
+                    if (v === 0) throw new Error("Kecepatan tidak boleh nol.");
+                    t = s / v;
+                    tElem.value = t.toFixed(2);
+                    resultElem.textContent = `Waktu (t) = ${t.toFixed(2)} s`;
+                } else {
+                    resultElem.textContent = 'Hanya dua input yang diizinkan.';
+                }
+            } catch (e) {
+                resultElem.textContent = e.message;
+            }
+        }
+
+        function resetGLB() {
+            document.getElementById('glb-s').value = '';
+            document.getElementById('glb-v').value = '';
+            document.getElementById('glb-t').value = '';
+            document.getElementById('glb-result').textContent = '';
+        }
+
+        function calculateGLBB() {
+            const v0 = parseFloat(document.getElementById('glbb-v0').value);
+            const a = parseFloat(document.getElementById('glbb-a').value);
+            const t_final = parseFloat(document.getElementById('glbb-t').value);
+
+            if (isNaN(v0) || isNaN(a) || isNaN(t_final) || t_final < 0) {
+                document.getElementById('glbb-vt-result').textContent = "Input tidak valid.";
+                document.getElementById('glbb-s-result').textContent = "";
+                return;
+            }
+
+            const vt = v0 + a * t_final;
+            const s = v0 * t_final + 0.5 * a * Math.pow(t_final, 2);
+
+            document.getElementById('glbb-vt-result').textContent = `Kecepatan Akhir (vt) = ${vt.toFixed(2)} m/s`;
+            document.getElementById('glbb-s-result').textContent = `Jarak Tempuh (s) = ${s.toFixed(2)} m`;
+
+            updateCharts(v0, a, t_final);
+        }
+
+        function resetGLBB() {
+            document.getElementById('glbb-v0').value = '0';
+            document.getElementById('glbb-a').value = '2';
+            document.getElementById('glbb-t').value = '10';
+            document.getElementById('glbb-vt-result').textContent = '';
+            document.getElementById('glbb-s-result').textContent = '';
+            if (velocityChart) velocityChart.destroy();
+            if (distanceChart) distanceChart.destroy();
+            initCharts();
+        }
+
+        function updateCharts(v0, a, t_final) {
+            const labels = [];
+            const velocityData = [];
+            const distanceData = [];
+            const steps = Math.max(t_final, 10);
+
+            for (let i = 0; i <= steps; i++) {
+                let t = (t_final / steps) * i;
+                labels.push(t.toFixed(2));
+                velocityData.push(v0 + a * t);
+                distanceData.push(v0 * t + 0.5 * a * Math.pow(t, 2));
+            }
+
+            velocityChart.data.labels = labels;
+            velocityChart.data.datasets[0].data = velocityData;
+            velocityChart.update();
+
+            distanceChart.data.labels = labels;
+            distanceChart.data.datasets[0].data = distanceData;
+            distanceChart.update();
+        }
+        
+        function initCharts() {
+            const commonOptions = {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    x: {
+                        title: { display: true, text: 'Waktu (s)' }
+                    }
+                },
+                plugins: {
+                    legend: { display: false }
+                },
+                interaction: {
+                    intersect: false,
+                    mode: 'index',
+                },
+            };
+
+            const velCtx = document.getElementById('velocityChart').getContext('2d');
+            velocityChart = new Chart(velCtx, {
+                type: 'line',
+                data: {
+                    labels: [],
+                    datasets: [{
+                        label: 'Kecepatan',
+                        data: [],
+                        borderColor: 'rgb(59, 130, 246)',
+                        backgroundColor: 'rgba(59, 130, 246, 0.5)',
+                        borderWidth: 2,
+                        tension: 0.1,
+                        pointRadius: 0,
+                    }]
+                },
+                options: {
+                    ...commonOptions,
+                    scales: {
+                        ...commonOptions.scales,
+                        y: { title: { display: true, text: 'Kecepatan (m/s)' } }
+                    }
+                }
+            });
+
+            const distCtx = document.getElementById('distanceChart').getContext('2d');
+            distanceChart = new Chart(distCtx, {
+                type: 'line',
+                data: {
+                    labels: [],
+                    datasets: [{
+                        label: 'Jarak',
+                        data: [],
+                        borderColor: 'rgb(16, 185, 129)',
+                        backgroundColor: 'rgba(16, 185, 129, 0.5)',
+                        borderWidth: 2,
+                        tension: 0.1,
+                        pointRadius: 0,
+                    }]
+                },
+                options: {
+                    ...commonOptions,
+                    scales: {
+                        ...commonOptions.scales,
+                        y: { title: { display: true, text: 'Jarak (m)' } }
+                    }
+                }
+            });
+        }
+
+        window.onload = () => {
+            initCharts();
+            calculateGLBB(); 
+        };
+    </script>
+</body>
+</html>
